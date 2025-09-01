@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImpactTalks : SDG Voices for a Better Tomorrow</title>
+    <style>
+        /* --- Google Fonts & CSS Variables --- */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Montserrat:wght@700;800&display=swap');
+
+        :root {
+            --primary-color: #561C24; 
+            --secondary-color: #6D2932; 
+            --background-color: #ffffff;
+            --text-color: #000000;
+            --light-text-color: #ffffff;
+            --header-font: 'Montserrat', sans-serif;
+            --body-font: 'Poppins', sans-serif;
+            --nav-height: 70px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--body-font);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding-top: var(--nav-height);
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* --- Section Animation --- */
+        .section {
+            padding: 80px 0;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-family: var(--header-font);
+            font-size: 2.8rem;
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--primary-color);
+        }
+
+        /* --- Navigation Bar --- */
+        .navbar {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1100; /* increased so header stays on top */
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: var(--nav-height);
+            padding: 0 30px;
+        }
+
+        /* logo selector updated to match HTML */
+        .nav-logo img {
+            height: 58px;
+            width: auto;
+            display: block;
+        }
+
+        /* animated button-like nav links */
+        .nav-links {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            position: relative; /* ensure ::after and absolute children align */
+            z-index: 1120;       /* ensure links are above hero content */
+        }
+
+        .nav-links li { margin: 0 4px; }
+
+        .nav-links a {
+            display: inline-block;
+            position: relative;
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 18px;
+            margin: 0;
+            border-radius: 999px;
+            transition: transform 0.18s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+            background: transparent;
+            border: 2px solid transparent;
+            -webkit-tap-highlight-color: transparent;
+            opacity: 1;           /* explicit visible state */
+            visibility: visible;  /* explicit visible state */
+        }
+
+        /* subtle underline grow animation */
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -6px;
+            transform: translateX(-50%) scaleX(0);
+            transform-origin: center;
+            width: 60%;
+            height: 3px;
+            background: var(--primary-color);
+            border-radius: 3px;
+            transition: transform 0.25s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a:focus {
+            color: var(--light-text-color);
+            background-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(86,28,36,0.12);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a:focus::after {
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        .nav-links a:focus-visible {
+            outline: 3px solid rgba(86,28,36,0.12);
+            outline-offset: 4px;
+        }
+
+        /* mobile open animation */
+        @keyframes navSlideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links.active { animation: navSlideDown 0.28s ease forwards; }
+        }
+         
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--light-text-color);
+            background-color: var(--primary-color);
+        }
+        
+        /* --- Mobile Menu (Hamburger) --- */
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 1100;
+            width: 32px;
+            height: 24px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hamburger .bar {
+            width: 25px;
+            height: 3px;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+
+        /* animated X state */
+        .hamburger.open .bar:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+        .hamburger.open .bar:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+        .hamburger.open .bar:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        /* --- Hero Section (Introduction) --- */
+        .hero {
+            /* fixed: separate linear-gradient and background image, ensure cover & positioning */
+            background-image:
+                linear-gradient(rgba(86, 28, 36, 0.65), rgba(86, 28, 36, 0.65)),
+                url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1351&q=80');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+            color: var(--light-text-color);
+            text-align: center;
+            padding: 80px 20px;
+            min-height: calc(90vh - var(--nav-height));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hero h1 {
+            font-family: var(--header-font);
+            font-size: 3.5rem;
+            margin: 0;
+        }
+
+        .hero .tagline {
+            font-size: 1.3rem;
+            font-weight: 300;
+            margin: 20px 0 30px 0;
+            opacity: 0.9;
+        }
+
+        .cta-button {
+            background-color: #561C24;
+            color: white;
+            padding: 15px 35px;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 50px;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            display: inline-block;
+        }
+
+        .cta-button:hover {
+            background-color: #3e1418;
+            transform: translateY(-3px);
+        }
+        
+        /* --- About Section with Video --- */
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            height: 0;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        
+        /* --- Grid for other sections --- */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .info-card {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+        }
+
+        .info-card h3 {
+            font-family: var(--header-font);
+            color: var(--primary-color);
+            margin: 0 0 15px 0;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .info-card li {
+            margin-bottom: 10px;
+        }
+
+        .info-card li strong {
+            color: var(--primary-color);
+        }
+        
+        /* --- Contact Section --- */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .contact-card {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+            text-align: center;
+        }
+        
+        .contact-card .role { font-weight: 700; color: var(--primary-color); font-size: 1.2rem; }
+        .contact-card .name { font-size: 1.1rem; margin: 5px 0 10px 0; }
+        .contact-card .contact-info { font-weight: 600; color: var(--secondary-color); word-break: break-all; }
+
+        /* --- Footer --- */
+        footer {
+            background-color: var(--primary-color);
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: var(--nav-height);
+                left: 0;
+                background-color: #fff;
+                width: 100%;
+                flex-direction: column;
+                text-align: center;
+                padding-bottom: 10px;
+                box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+                z-index: 1150; /* ensure mobile menu overlays everything */
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links a {
+                padding: 15px;
+                border-top: 1px solid #eee;
+                display: block;
+                width: 100%;
+            }
+            
+            .hero h1 { font-size: 2.5rem; }
+            .section-title { font-size: 2.2rem; }
+            .about-content { grid-template-columns: 1fr; }
+        }
+
+        /* About summary / read-more */
+        .about-text {
+            position: relative;
+        }
+
+        .about-text .summary {
+            display: -webkit-box;
+            -webkit-line-clamp: 3; /* show 3 lines */
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            transition: max-height 0.28s ease;
+        }
+
+        .about-text.expanded .summary {
+            -webkit-line-clamp: unset;
+            overflow: visible;
+        }
+
+        .read-more {
+            background: transparent;
+            border: 0;
+            color: var(--primary-color);
+            font-weight: 700;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .read-more:focus {
+            outline: 3px solid rgba(86,28,36,0.12);
+            outline-offset: 3px;
+        }
+
+        .read-more .dots {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        /* optional subtle reveal animation */
+        .about-text .extra {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .about-text.expanded .extra {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Navigation Bar -->
+        <nav class="navbar">
+        <a href="#home" class="nav-logo">
+            <img src="assests/logo.png" alt="SDG Logo" onerror="this.style.display='none'">
+            <!-- <span class="site-title">ImpactTalks : SDG Voices</span> -->
+        </a>
+        <!-- Hamburger Menu Icon -->
+        <div class="hamburger" id="hamburger-menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+        <!-- Navigation Links -->
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#program">Program</a></li>
+            <li><a href="#guests">Guests</a></li>
+            <li><a href="#conclusion">Conclusion</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section (Introduction) -->
+    <header id="home" class="hero">
+        <h1>ImpactTalks : SDG Voices for a Better Tomorrow</h1>
+        <p class="tagline">"From Setif to the world: voices shaping the generation future."</p>
+        <a href="#about" class="cta-button">Discover The Podcast</a>
+    </header>
+
+    <main class="container">
+
+        <!-- About Section -->
+        <section id="about" class="section">
+            <h2 class="section-title">About The Event</h2>
+            <div class="about-content">
+                <div class="about-text" id="about-text">
+                    <p class="summary">
+                        "ImpactTalks" is a student-led podcast produced at the Skill Center, in collaboration with Algérie Télécom and Rdjem Studio. Our aim is to spotlight real-world business stories, strategies, and challenges from the local entrepreneurial scene in Sétif. Through meaningful conversations with business owners and innovators, we connect students with practical insights, helping them prepare for the challenges of the market with real context and relevant stories.
+                    </p>
+
+                    <div class="extra" aria-hidden="true">
+                        <p>We cover production planning, guest coordination, editing workflows, and distribution across platforms like YouTube, Spotify and Instagram. Episodes focus on practical lessons, failure stories, and growth tactics that students and early-stage founders can apply immediately.</p>
+                        <p>Season 1 will highlight local businesses in Sétif, featuring hosts, producers, and partners working together to deliver consistent, high-quality episodes.</p>
+                    </div>
+
+                    <button class="read-more" id="about-toggle" aria-expanded="false" aria-controls="about-text">
+                        <span class="dots">…</span>
+                        <span class="label">More</span>
+                    </button>
+                </div>
+                <div class="video-container">
+                    <!-- IMPORTANT: Replace the video ID below with your actual YouTube video ID -->
+                    <iframe 
+                        src="https://www.youtube.com/embed/your_video_id_here" 
+                        title="ImpactTalks Podcast Trailer" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- Program Section -->
+        <section id="program" class="section">
+            <h2 class="section-title">Program Details</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Key Dates</h3>
+                    <ul>
+                        <li><strong>First Shooting Day:</strong> July 20, 2025</li>
+                        <li><strong>Launch Date:</strong> August 15, 2025</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>Episode Format</h3>
+                    <ul>
+                        <li><strong>Release Schedule:</strong> 1 new episode weekly</li>
+                        <li><strong>Duration:</strong> 30-45 minutes per episode</li>
+                        <li><strong>Platforms:</strong> YouTube, Spotify, Instagram</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>Season 1 Focus</h3>
+                    <ul>
+                        <li><strong>Theme:</strong> Local Businesses in Sétif</li>
+                        <li><strong>Length:</strong> 10-12 episodes planned</li>
+                        <li><strong>Audience:</strong> University students</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Guests Section -->
+        <section id="guests" class="section">
+            <h2 class="section-title">Our Guests</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Local Business Owners</h3>
+                    <p>Featuring guests from tech startups, retail, the food industry, and services across the Sétif region.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Entrepreneurs & Founders</h3>
+                    <p>Hosting both seasoned and rising founders who are making a significant impact in the local ecosystem.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Innovators & Leaders</h3>
+                    <p>Conversations with people creating change, including guests from MBI, Mercia, Rdjem, LCI Group, and NSI.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Requirements Section -->
+        <section id="requirements" class="section">
+            <h2 class="section-title">Requirements</h2>
+            <div class="info-grid">
+                 <div class="info-card">
+                    <h3>Logistical & Technical</h3>
+                    <ul>
+                        <li><strong>Shooting Location:</strong> Skill Center (Confirmed)</li>
+                        <li><strong>Technical Setup:</strong> Handled by Rdjem Studio</li>
+                        <li><strong>Storage:</strong> Cloud storage for all content</li>
+                        <li><strong>Editing Timeline:</strong> 3-4 days max post-shoot</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>Human Resources</h3>
+                    <ul>
+                        <li><strong>Host:</strong> Yahiacherif Anis</li>
+                        <li><strong>Guest Coordinator:</strong> Mihoubi Brahim</li>
+                        <li><strong>Media Managers:</strong> Gueniche N., Lamiri Y., and more</li>
+                        <li><strong>Content Manager:</strong> Ines Soualah</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Conclusion Section (Included for completeness) -->
+        <section id="conclusion" class="section">
+            <h2 class="section-title">Conclusion</h2>
+            <div style="text-align: center; max-width: 800px; margin: 0 auto;">
+                <p>"ImpactTalks" is more than just a podcast; it's a student-powered platform for meaningful conversations that aims to inspire, educate, and connect. With strong partners like Algérie Télécom and Rdjem Studio, this project has the potential to make a lasting impact across the Algerian student ecosystem.</p>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="section">
+            <h2 class="section-title">Contact Us</h2>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <p class="role">Project Lead & Guests Relations</p>
+                    <p class="name">Mihoubi Brahim</p>
+                    <p class="contact-info">0670242636</p>
+                </div>
+                <div class="contact-card">
+                    <p class="role">Media / Publishing Lead</p>
+                    <p class="name">Soualah Ines</p>
+                    <p class="contact-info">soualahines@gmail.com</p>
+                </div>
+                <div class="contact-card">
+                    <p class="role">Official Instagram</p>
+                    <p class="name">@setif_developer_group</p>
+                    <p class="contact-info">DM for collabs & suggestions</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Setif Developers Group (SDG) - Farhat Abbas University-Setif 1</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const hamburgerMenu = document.getElementById('hamburger-menu');
+            const navLinks = document.getElementById('nav-links');
+            const sections = document.querySelectorAll('.section');
+            const navLinkElements = document.querySelectorAll('.nav-links a');
+            const pageMain = document.querySelector('main');
+            const focusableSelector = 'a, button, input, [tabindex]:not([tabindex="-1"])';
+
+            // Ensure elements exist
+            if (!hamburgerMenu || !navLinks) return;
+
+            // Accessibility attributes
+            hamburgerMenu.setAttribute('role', 'button');
+            hamburgerMenu.setAttribute('tabindex', '0');
+            hamburgerMenu.setAttribute('aria-label', 'Toggle navigation menu');
+            hamburgerMenu.setAttribute('aria-expanded', 'false');
+            navLinks.setAttribute('aria-hidden', 'true');
+
+            // Focus trap helpers
+            let lastFocusedElement = null;
+            let handleTrapKeydown = null;
+
+            const trapFocus = (container) => {
+                const focusables = Array.from(container.querySelectorAll(focusableSelector)).filter(el => !el.hasAttribute('disabled'));
+                if (!focusables.length) return;
+                lastFocusedElement = document.activeElement;
+                focusables[0].focus();
+
+                handleTrapKeydown = (e) => {
+                    if (e.key !== 'Tab') return;
+                    const first = focusables[0];
+                    const last = focusables[focusables.length - 1];
+                    if (e.shiftKey && document.activeElement === first) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && document.activeElement === last) {
+                        e.preventDefault();
+                        first.focus();
+                    }
+                };
+
+                container.addEventListener('keydown', handleTrapKeydown);
+            };
+
+            const releaseFocus = (container) => {
+                if (handleTrapKeydown) {
+                    container.removeEventListener('keydown', handleTrapKeydown);
+                    handleTrapKeydown = null;
+                }
+                if (lastFocusedElement) lastFocusedElement.focus();
+                lastFocusedElement = null;
+            };
+
+            // --- Mobile Menu Toggle / behavior ---
+            const openMenu = () => {
+                navLinks.classList.add('active');
+                hamburgerMenu.classList.add('open');
+                hamburgerMenu.setAttribute('aria-expanded', 'true');
+                navLinks.setAttribute('aria-hidden', 'false');
+                if (pageMain) pageMain.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = 'hidden'; // lock scroll
+                trapFocus(navLinks);
+            };
+
+            const closeMenu = () => {
+                navLinks.classList.remove('active');
+                hamburgerMenu.classList.remove('open');
+                hamburgerMenu.setAttribute('aria-expanded', 'false');
+                navLinks.setAttribute('aria-hidden', 'true');
+                if (pageMain) pageMain.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = ''; // restore scroll
+                releaseFocus(navLinks);
+            };
+
+            const toggleMenu = () => {
+                if (navLinks.classList.contains('active')) closeMenu();
+                else openMenu();
+            };
+
+            hamburgerMenu.addEventListener('click', toggleMenu);
+
+            // keyboard support (Enter / Space)
+            hamburgerMenu.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleMenu();
+                }
+            });
+
+            // Close when a nav link is clicked (mobile)
+            navLinkElements.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (navLinks.classList.contains('active')) {
+                        closeMenu();
+                    }
+                });
+            });
+
+            // Close on outside click
+            document.addEventListener('click', (e) => {
+                if (!navLinks.classList.contains('active')) return;
+                const target = e.target;
+                if (!navLinks.contains(target) && !hamburgerMenu.contains(target)) {
+                    closeMenu();
+                }
+            });
+
+            // Close on ESC
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && navLinks.classList.contains('active')) {
+                    closeMenu();
+                }
+            });
+
+            // --- Scroll Animation ---
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            // --- Active Nav Link on Scroll ---
+            window.addEventListener('scroll', () => {
+                let current = 'home';
+                const navHeight = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 0;
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - navHeight - 150) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinkElements.forEach(a => {
+                    a.classList.remove('active');
+                    if (a.getAttribute('href').substring(1) === current) {
+                        a.classList.add('active');
+                    }
+                });
+            });
+
+            // Add about read-more toggle
+            const aboutToggle = document.getElementById('about-toggle');
+            const aboutText = document.getElementById('about-text');
+            if (aboutToggle && aboutText) {
+                aboutToggle.addEventListener('click', () => {
+                    const expanded = aboutText.classList.toggle('expanded');
+                    aboutToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                    aboutToggle.querySelector('.label').textContent = expanded ? 'Less' : 'More';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
